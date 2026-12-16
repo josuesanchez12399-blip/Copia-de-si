@@ -1,4 +1,4 @@
-name: Unzip and Build APK
+name: Build APK
 
 on:
   workflow_dispatch:
@@ -6,32 +6,30 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Descargar repositorio
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Descomprimir ZIP en carpeta project
+      - name: Unzip
         run: |
           mkdir -p project
           unzip -o "redlinestrike (1).zip" -d project
           ls -la project
 
-      - name: Configurar Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Compilar APK Debug
+      - name: Build Debug APK
         run: |
           cd project
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Subir APK generado
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
           path: project/app/build/outputs/apk/debug/*.apk
- 
