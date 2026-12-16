@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Web to APK
 
 on:
   workflow_dispatch:
@@ -6,30 +6,50 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Unzip
+      - name: Descomprimir ZIP
         run: |
-          mkdir -p project
-          unzip -o "redlinestrike (1).zip" -d project
-          ls -la project
+          mkdir -p app_src
+          unzip -o "redlinestrike (1).zip" -d app_src
+          ls -la app_src
 
-      - name: Setup Java
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Compilar web con Vite
+        run: |
+          cd app_src
+          npm install
+          npm run build
+
+      - name: Configurar Capacitor y Android
+        run: |
+          cd app_src
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Redline Strike" "com.redlinestrike.app" --web-dir dist
+          npx cap add android
+          npx cap copy android
+
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Build Debug APK
+      - name: Compilar APK Debug
         run: |
-          cd project
+          cd app_src/android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Subir APK como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
-          path: project/app/build/outputs/apk/debug/*.apk
+          name: redline-strike-apk
+          path: app_src/android/app/build/outputs/apk/debug/*.apk
