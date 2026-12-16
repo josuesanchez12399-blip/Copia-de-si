@@ -34,3 +34,4 @@ jobs:
         with:
           name: app-debug-apk
           path: project/app/build/outputs/apk/debug/*.apk
+ 
